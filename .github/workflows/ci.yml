@@ -31,7 +31,11 @@ jobs:
           auto-update-conda: false
       - name: Install dependencies with conda
         run: |
-          conda install --yes 'numpy>=1.13.3' 'scipy>=1.0.0' 'scikit-learn>=0.22.1' 'pandas>=0.20.0' pytest setuptools wheel
+          conda_packages=('numpy>=1.13.3' 'scipy>=1.0.0' 'scikit-learn>=0.22.1' 'pandas>=0.20.0' pytest setuptools wheel)
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            conda_packages+=('libcxx=16.0.6')
+          fi
+          conda install --yes "${conda_packages[@]}"
           python -m pip install --no-build-isolation '.[tests]'
       - name: Run tests
         run: python -m pytest

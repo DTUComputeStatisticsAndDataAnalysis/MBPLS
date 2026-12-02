@@ -63,7 +63,12 @@ conda activate mbpls-test
 Then install the dependencies and run the tests:
 
 ```bash
-conda install -c conda-forge 'numpy>=1.13.3' 'scipy>=1.0.0' 'scikit-learn>=0.22.1' 'pandas>=0.20.0' pytest setuptools wheel
+conda_packages=('numpy>=1.13.3' 'scipy>=1.0.0' 'scikit-learn>=0.22.1' 'pandas>=0.20.0' pytest setuptools wheel)
+# On macOS, use the C++ runtime required by the Python 3.7 SciPy build.
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    conda_packages+=('libcxx=16.0.6')
+fi
+conda install -c conda-forge "${conda_packages[@]}"
 python -m pip install --no-build-isolation '.[tests]'
 python -m pytest
 ```
