@@ -19,6 +19,7 @@ noise = 5      # add noise between 0..10
 # initialize
 import numpy as np
 import os
+import pytest
 from . import load_data
 
 if __name__ == '__main__':
@@ -425,5 +426,23 @@ def test_sklearn_compatibility():
     from sklearn.utils.estimator_checks import check_estimator
     from mbpls.mbpls import MBPLS
     # Tell Scikit-learn that MBPLS performs like PLS with multiple outputs when calling the transform method
-    MBPLS.__name__ = 'PLSRegression'
-    check_estimator(MBPLS)
+    original_name = MBPLS.__name__
+    try:
+        MBPLS.__name__ = 'PLSRegression'
+        check_estimator(MBPLS())
+    finally:
+        MBPLS.__name__ = original_name
+
+
+@pytest.mark.parametrize('method', ['UNIPALS', 'NIPALS', 'KERNEL', 'SIMPLS'])
+@pytest.mark.parametrize('standardize', [True, False])
+@pytest.mark.parametrize('multiblock', [True, False])
+def test_fit_rejects_one_sample(method, standardize, multiblock):
+    from mbpls.mbpls import MBPLS
+
+    x = np.array([[1.0, 2.0]])
+    if multiblock:
+        x = [x, np.array([[3.0, 4.0]])]
+
+    with pytest.raises(ValueError, match='1 sample'):
+        MBPLS(n_components=1, method=method, standardize=standardize).fit(x, np.array([1.0]))

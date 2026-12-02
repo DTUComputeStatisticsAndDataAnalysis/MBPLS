@@ -279,7 +279,7 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
         X : list
             of all xblocks x1, x2, ..., xn. Rows are observations, columns are features/variables
         Y : array
-            1-dim or 2-dim array of reference values
+            1-dim or 2-dim array of reference values, with at least two samples
         """
 
         # In case of sparse data, check if chosen method is suitable
@@ -290,7 +290,8 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                 self.method = 'NIPALS'
 
         global U_, T_, R_
-        Y = check_array(Y, dtype=np.float64, ensure_2d=False, force_all_finite=not self.sparse_data, copy=self.copy)
+        Y = check_array(Y, dtype=np.float64, ensure_2d=False, ensure_min_samples=2,
+                        force_all_finite=not self.sparse_data, copy=self.copy)
         if self.sparse_data is True:
             self.sparse_Y_info_ = {}
             self.sparse_Y_info_['Y'] = self.check_sparsity_level(Y)
