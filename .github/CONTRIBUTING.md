@@ -47,6 +47,31 @@ When submitting pull requests, we encourage you to comply with these points:
  - Make sure that you create or adjust all documentation that is affected by your code changes
  - Create test scripts for non-trivial code changes, if these are not covered by existing tests
 
+## Running tests
+
+GitHub Actions runs the full test suite on Linux and macOS with Python 3.7,
+installing dependencies with conda. Python 3.7 is the only version currently
+tested in CI; this does not change the package's declared Python requirements.
+
+To reproduce a CI job, create and activate a Python 3.7 conda environment:
+
+```bash
+conda create -n mbpls-test -c conda-forge python=3.7 pip
+conda activate mbpls-test
+```
+
+Then install the dependencies and run the tests:
+
+```bash
+conda install -c conda-forge 'numpy>=1.13.3' 'scipy>=1.0.0' 'scikit-learn>=0.22.1' 'pandas>=0.20.0' pytest setuptools wheel
+python -m pip install --no-build-isolation '.[tests]'
+python -m pytest
+```
+
+The project imports its dependencies during package setup, so they must be
+installed before installing the project without build isolation. The existing
+scikit-learn compatibility test currently fails with recent scikit-learn
+versions available for Python 3.7; CI intentionally reports this failure.
 
     
 ## Support
