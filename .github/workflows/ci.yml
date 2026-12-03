@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python 3.7 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15-intel]
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          python-version: "3.7"
+          activate-environment: mbpls-test
+          channels: conda-forge
+          channel-priority: strict
+          auto-update-conda: false
+      - name: Install dependencies with conda
+        run: |
+          conda_packages=('numpy>=1.13.3' 'scipy>=1.0.0' 'scikit-learn>=0.22.1' 'pandas>=0.20.0' pytest setuptools wheel)
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            conda_packages+=('libcxx=16.0.6')
+          fi
+          conda install --yes "${conda_packages[@]}"
+          python -m pip install --no-build-isolation '.[tests]'
+      - name: Run tests
+        run: python -m pytest
