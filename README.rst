@@ -35,32 +35,28 @@ This package can be cited using the following reference.
 
 
 
-Installation
-------------
+Usage with uv
+-------------
 
--  | Install the package for Python3 using the following command. Some
-     dependencies might require an upgrade (scikit-learn, numpy and
-     scipy).
-   | ``$ pip install mbpls``
-
--  | Now you can import the MBPLS class by typing
-   | ``from mbpls.mbpls import MBPLS``
-
-Development with uv
--------------------
-
-From a repository checkout, install `uv <https://docs.astral.sh/uv/getting-started/installation/>`_
-and run:
+In your Python project, add MBPLS with
+`uv <https://docs.astral.sh/uv/getting-started/installation/>`_:
 
 .. code:: bash
 
-   uv sync --python 3.12 --locked --extra tests
-   uv run --no-sync python -m pytest
-   uv build
+   uv add mbpls
+   from mbpls.mbpls import MBPLS
 
-The lockfile makes development installs reproducible. Regular ``pip install mbpls``
-remains supported. See the contributing guidelines for documentation and optional
-plotting dependencies.
+
+Usage with pip
+--------------
+
+Install MBPLS in your Python environment:
+
+.. code:: bash
+
+   pip install mbpls
+   from mbpls.mbpls import MBPLS
+
 
 Quick Start
 -----------

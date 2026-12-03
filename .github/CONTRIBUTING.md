@@ -67,7 +67,8 @@ Build the source distribution and wheel with `uv build`.
 Dependencies are defined in `pyproject.toml`; `uv.lock` pins the development
 environment without restricting dependency versions for package users.
 Run `uv lock --upgrade` to update those pins and commit the updated lockfile.
-CI checks the locked environment as well as minimum and latest dependencies.
+CI checks uv's locked environment, pip with minimum and latest dependencies,
+and pip installation inside conda environments on Linux, macOS and Windows.
 
 ## Support
 In case you just want to ask a question or need support for this software, you can reach out to the project team 
