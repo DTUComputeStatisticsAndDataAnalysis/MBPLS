@@ -34,7 +34,7 @@ jobs:
         run: python -m pytest
 
   uv:
-    name: uv / Python 3.12 (locked) / ${{ matrix.os }}
+    name: uv / Python 3.12 / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -45,8 +45,8 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
-      - name: Install locked environment
-        run: uv sync --locked --extra tests
+      - name: Install environment
+        run: uv sync --extra tests
       - name: Run tests
         run: uv run --no-sync python -m pytest
       - name: Build distributions

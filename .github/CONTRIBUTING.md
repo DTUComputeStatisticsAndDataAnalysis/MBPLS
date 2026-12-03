@@ -55,24 +55,23 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run
 these commands from the repository root:
 
 ```bash
-uv sync --python 3.12 --locked --extra tests
+uv sync --python 3.12 --extra tests
 uv run --no-sync python -m pytest
 ```
 
-For documentation, use `uv sync --locked --extra docs` and
+For documentation, use `uv sync --extra docs` and
 `uv run --no-sync python -m sphinx -b html doc/source doc/build/html`.
 Use `--extra extras` to install the optional plotting dependencies.
 
 Build the source distribution and wheel with `uv build`.
-Dependencies are defined in `pyproject.toml`; `uv.lock` pins the development
-environment without restricting dependency versions for package users.
-Run `uv lock --upgrade` to update those pins and commit the updated lockfile.
-CI checks uv's locked environment, pip with minimum and latest dependencies,
+Dependencies are defined in `pyproject.toml`. Running `uv sync` generates a
+local `uv.lock`; it is not tracked, so contributors can resolve their own environments.
+CI checks uv installation, pip with minimum and latest dependencies,
 and pip installation inside conda environments on Linux, macOS and Windows.
 
 ## Support
 In case you just want to ask a question or need support for this software, you can reach out to the project team 
-via e-mail to either [andba@dtu.dk](mailto:andba@dtu.dk) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
+via e-mail to either [AndreasBaum](mailto:AndreasBaum111@web.de) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
 
 ## Code of Conduct
 
