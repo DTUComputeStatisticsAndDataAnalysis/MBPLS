@@ -26,11 +26,7 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
         - **PLS1**: Predict a response vector :math:`y` from a single multivariate data block :math:`X`
         - **PLS2**: Predict a response matrix :math:`Y` from a single multivariate data block :math:`X`
         - **MBPLS**: Predict a response vector/matrix :math:`Y` from multiple data blocks :math:`X_1, X_2, ... , X_i`
-        
-        
-        
-        for detailed information check [ref]
-        
+
         
         Model settings
         --------------
@@ -112,6 +108,10 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
         explained_var_xblocks_ : array, explained variance in each block :math:`X_i` :math:`[i,k]`
         
         beta_ : array, regression vector :math:`\\beta`  :math:`[p,q]`
+        
+        n_features_in_ : int, total number of features over all blocks :math:`p`
+        
+        n_features_blocks_ : list, number of features per block :math:`[p_i]`
         
 
         **Y-side**
@@ -270,6 +270,15 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                  "problems or crash the algorithm.")
         return sparse_rows, sparse_columns, dense_rows, dense_columns
 
+    def _check_n_features(self, X):
+        if len(X) != len(self.n_features_blocks_):
+            raise ValueError("X has {} blocks, but {} is expecting {} blocks as input."
+                             .format(len(X), type(self).__name__, len(self.n_features_blocks_)))
+        for block, n_features in zip(X, self.n_features_blocks_):
+            if block.shape[1] != n_features:
+                raise ValueError("X has {} features, but {} is expecting {} features as input."
+                                 .format(block.shape[1], type(self).__name__, n_features))
+
     def fit(self, X, Y):
         """ Fit model to given data
 
@@ -290,8 +299,11 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                 self.method = 'NIPALS'
 
         global U_, T_, R_
+        if Y is None:
+            raise ValueError("This {} estimator requires y to be passed, but the target y is None."
+                             .format(type(self).__name__))
         Y = check_array(Y, dtype=np.float64, ensure_2d=False, ensure_min_samples=2,
-                        force_all_finite=not self.sparse_data, copy=self.copy)
+                        ensure_all_finite=not self.sparse_data, copy=self.copy)
         if self.sparse_data is True:
             self.sparse_Y_info_ = {}
             self.sparse_Y_info_['Y'] = self.check_sparsity_level(Y)
@@ -309,14 +321,14 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                     # Check dimensions
                     check_consistent_length(X[block], Y)
                     X[block] = check_array(X[block], dtype=np.float64, copy=self.copy,
-                                           force_all_finite=not self.sparse_data)
+                                           ensure_all_finite=not self.sparse_data)
                     if self.sparse_data is True:
                         self.sparse_X_info_[block] = self.check_sparsity_level(X[block])
                     X[block] = self.x_scalers_[block].fit_transform(X[block])
             else:
                 self.x_scalers_.append(StandardScaler(with_mean=True, with_std=True))
                 # Check dimensions
-                X = check_array(X, dtype=np.float64, copy=self.copy, force_all_finite=not self.sparse_data)
+                X = check_array(X, dtype=np.float64, copy=self.copy, ensure_all_finite=not self.sparse_data)
                 if self.sparse_data is True:
                     self.sparse_X_info_ = {}
                     self.sparse_X_info_[0] = self.check_sparsity_level(X)
@@ -335,12 +347,12 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                     # Check dimensions
                     check_consistent_length(X[block], Y)
                     X[block] = check_array(X[block], dtype=np.float64, copy=self.copy,
-                                           force_all_finite=not self.sparse_data)
+                                           ensure_all_finite=not self.sparse_data)
                     if self.sparse_data is True:
                         self.sparse_X_info_[block] = self.check_sparsity_level(X[block])
             else:
                 # Check dimensions
-                X = check_array(X, dtype=np.float64, copy=self.copy, force_all_finite=not self.sparse_data)
+                X = check_array(X, dtype=np.float64, copy=self.copy, ensure_all_finite=not self.sparse_data)
                 if self.sparse_data is True:
                     self.sparse_X_info_ = {}
                     self.sparse_X_info_[0] = self.check_sparsity_level(X)
@@ -348,6 +360,8 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                 X = [X]
 
         self.num_blocks_ = len(X)
+        self.n_features_blocks_ = [block.shape[1] for block in X]
+        self.n_features_in_ = sum(self.n_features_blocks_)
 
         # Store start/end feature indices for all x blocks
         feature_indices = []
@@ -359,7 +373,7 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
 
         self.W_ = []
         self.W_non_normal_ = []
-        if self.method is not 'SIMPLS':
+        if self.method != 'SIMPLS':
             self.A_ = np.empty((self.num_blocks_, 0))
             self.A_corrected_ = np.empty((self.num_blocks_, 0))
             self.T_ = []
@@ -373,7 +387,7 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
         for block in range(self.num_blocks_):
             self.W_.append(np.empty((X[block].shape[1], 0)))
             self.W_non_normal_.append(np.empty((X[block].shape[1], 0)))
-            if self.method is not 'SIMPLS':
+            if self.method != 'SIMPLS':
                 self.T_.append(np.empty((X[block].shape[0], 0)))
 
         # Concatenate X blocks
@@ -1092,17 +1106,18 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                     X = deepcopy(X)
                 for block in range(len(X)):
                     # Check dimensions
-                    X[block] = check_array(X[block], dtype=np.float64, force_all_finite=not self.sparse_data, copy=copy)
+                    X[block] = check_array(X[block], dtype=np.float64, ensure_all_finite=not self.sparse_data, copy=copy)
                     if self.sparse_data:
                         sparse_X_info_[block] = self.check_sparsity_level(X[block])
                     X[block] = self.x_scalers_[block].transform(X[block])
             else:
                 # Check dimensions
-                X = check_array(X, dtype=np.float64, force_all_finite=not self.sparse_data, copy=copy)
+                X = check_array(X, dtype=np.float64, ensure_all_finite=not self.sparse_data, copy=copy)
                 if self.sparse_data:
                     sparse_X_info_[0] = self.check_sparsity_level(X)
                 X = [self.x_scalers_[0].transform(X)]
 
+            self._check_n_features(X)
             X_comp = np.hstack(X)
             if self.sparse_data:
                 sparse_X_info_['comp'] = self.check_sparsity_level(X_comp)
@@ -1118,14 +1133,14 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                 Ts_ = X_comp.dot(self.R_)
 
             if Y is not None:
-                Y = check_array(Y, dtype=np.float64, ensure_2d=False, force_all_finite=not self.sparse_data, copy=copy)
+                Y = check_array(Y, dtype=np.float64, ensure_2d=False, ensure_all_finite=not self.sparse_data, copy=copy)
                 if self.sparse_data:
                     sparse_Y_info_['Y'] = self.check_sparsity_level(Y)
                 if Y.ndim == 1:
                     Y = Y.reshape(-1, 1)
                 Y = self.y_scaler_.transform(Y)
                 # Here the block scores are calculated iteratively for new blocks
-                if self.method is not 'SIMPLS': 
+                if self.method != 'SIMPLS': 
                     T_ = []
                     for block in range(self.num_blocks_):
                         T_.append(np.empty((X[block].shape[0], 0)))
@@ -1183,7 +1198,7 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                         U_ = Y.dot(self.V_) / np.linalg.norm(Y.dot(self.V_), axis=0)
                     return Ts_, U_
             else:
-                if self.method is not 'SIMPLS':
+                if self.method != 'SIMPLS':
                     # Here the block scores are calculated iteratively for new blocks
                     T_ = []
                     for block in range(self.num_blocks_):
@@ -1226,16 +1241,17 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                     X = deepcopy(X)
                 for block in range(len(X)):
                     # Check dimensions
-                    X[block] = check_array(X[block], dtype=np.float64, force_all_finite=not self.sparse_data, copy=copy)
+                    X[block] = check_array(X[block], dtype=np.float64, ensure_all_finite=not self.sparse_data, copy=copy)
                     if self.sparse_data:
                         sparse_X_info_[block] = self.check_sparsity_level(X[block])
             else:
                 # Check dimensions
-                X = check_array(X, dtype=np.float64, force_all_finite=not self.sparse_data, copy=copy)
+                X = check_array(X, dtype=np.float64, ensure_all_finite=not self.sparse_data, copy=copy)
                 if self.sparse_data:
                     sparse_X_info_[0] = self.check_sparsity_level(X)
                 X = [X]
 
+            self._check_n_features(X)
             X_comp = np.hstack(X)
             if self.sparse_data:
                 sparse_X_info_['comp'] = self.check_sparsity_level(X_comp)
@@ -1251,7 +1267,7 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                 Ts_ = X_comp.dot(self.R_)
 
             if Y is not None:
-                Y = check_array(Y, dtype=np.float64, ensure_2d=False, force_all_finite=not self.sparse_data, copy=copy)
+                Y = check_array(Y, dtype=np.float64, ensure_2d=False, ensure_all_finite=not self.sparse_data, copy=copy)
                 if self.sparse_data:
                     sparse_Y_info_['Y'] = self.check_sparsity_level(Y)
                 if Y.ndim == 1:
@@ -1366,13 +1382,14 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                     X = deepcopy(X)
                 for block in range(len(X)):
                     # Check dimensions
-                    X[block] = check_array(X[block], dtype=np.float64, force_all_finite=not self.sparse_data, copy=copy)
+                    X[block] = check_array(X[block], dtype=np.float64, ensure_all_finite=not self.sparse_data, copy=copy)
                     X[block] = self.x_scalers_[block].transform(X[block])
             else:
-                X = check_array(X, dtype=np.float64, force_all_finite=not self.sparse_data, copy=copy)
+                X = check_array(X, dtype=np.float64, ensure_all_finite=not self.sparse_data, copy=copy)
                 X = [self.x_scalers_[0].transform(X)]
 
 
+            self._check_n_features(X)
             X = np.hstack(X)
             if self.sparse_data:
                 sparse_X_info_['comp'] = self.check_sparsity_level(X)
@@ -1391,10 +1408,11 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
                     X = deepcopy(X)
                 for block in range(len(X)):
                     # Check dimensions
-                    X[block] = check_array(X[block], dtype=np.float64, force_all_finite=not self.sparse_data, copy=copy)
+                    X[block] = check_array(X[block], dtype=np.float64, ensure_all_finite=not self.sparse_data, copy=copy)
             else:
-                X = check_array(X, dtype=np.float64, force_all_finite=not self.sparse_data, copy=copy)
+                X = check_array(X, dtype=np.float64, ensure_all_finite=not self.sparse_data, copy=copy)
                 X = [X]
+            self._check_n_features(X)
             X = np.hstack(X)
             if self.sparse_data:
                 sparse_X_info_['comp'] = self.check_sparsity_level(X)
