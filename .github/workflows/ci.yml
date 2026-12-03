@@ -23,12 +23,24 @@ jobs:
             pins: numpy==1.26.0 scipy==1.11.2 scikit-learn==1.6.0 pandas==2.1.1
           - dependencies: latest
             python-version: "3.14"
+          - dependencies: locked
+            python-version: "3.12"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install locked environment
+        if: matrix.dependencies == 'locked'
+        run: uv sync --locked --extra tests
       - name: Install package
-        run: python -m pip install ".[tests]" ${{ matrix.pins }}
+        if: matrix.dependencies != 'locked'
+        run: |
+          uv venv
+          uv pip install ".[tests]" ${{ matrix.pins }}
       - name: Run tests
-        run: python -m pytest
+        run: uv run --no-sync python -m pytest
+      - name: Build distributions
+        if: matrix.dependencies == 'locked'
+        run: uv build

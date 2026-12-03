@@ -46,6 +46,22 @@ Installation
 -  | Now you can import the MBPLS class by typing
    | ``from mbpls.mbpls import MBPLS``
 
+Development with uv
+-------------------
+
+From a repository checkout, install `uv <https://docs.astral.sh/uv/getting-started/installation/>`_
+and run:
+
+.. code:: bash
+
+   uv sync --python 3.12 --locked --extra tests
+   uv run --no-sync python -m pytest
+   uv build
+
+The lockfile makes development installs reproducible. Regular ``pip install mbpls``
+remains supported. See the contributing guidelines for documentation and optional
+plotting dependencies.
+
 Quick Start
 -----------
 
