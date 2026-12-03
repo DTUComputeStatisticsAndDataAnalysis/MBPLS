@@ -11,7 +11,7 @@ requires-python = ">=3.12"
 license = "BSD-3-Clause"
 license-files = ["LICENSE.txt"]
 authors = [
-    {name = "Andreas Baum", email = "andba@dtu.dk"},
+    {name = "Andreas Baum", email = "AndreasBaum111@web.de"},
     {name = "Laurent Vermue", email = "lauve@dtu.dk"},
 ]
 classifiers = [
