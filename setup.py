@@ -7,12 +7,13 @@
 #
 # License: 3-clause BSD
 
+import re
+
 from setuptools import setup, find_packages
 
-import mbpls
-
 NAME = "mbpls"
-VERSION = mbpls.__version__
+with open('mbpls/__init__.py') as f:
+    VERSION = re.search(r'^__version__ = "(.+)"', f.read(), re.M).group(1)
 DESCRIPTION = "An implementation of the most common partial least squares algorithms as multi-block methods"
 URL = 'https://github.com/DTUComputeStatisticsAndDataAnalysis/MBPLS'
 AUTHORS = "Andreas Baum, Laurent Vermue"
@@ -20,10 +21,10 @@ AUTHOR_MAILS = "<andba@dtu.dk>, <lauve@dtu.dk>"
 LICENSE = 'new BSD'
 
 # This is the lowest tested version. Below might work as well
-NUMPY_MIN_VERSION = '1.13.3'
-SCIPY_MIN_VERSION = '1.0.0'
-SCIKIT_LEARN_MIN_VERSION = '0.22.1'
-PANDAS_MIN_VERSION = '0.20.0'
+NUMPY_MIN_VERSION = '1.26.0'
+SCIPY_MIN_VERSION = '1.11.2'
+SCIKIT_LEARN_MIN_VERSION = '1.6.0'
+PANDAS_MIN_VERSION = '2.1.1'
 
 def setup_package():
     with open('README.rst') as f:
@@ -50,9 +51,11 @@ def setup_package():
                        'Operating System :: POSIX',
                        'Operating System :: Unix',
                        'Operating System :: MacOS',
-                       'Programming Language :: Python :: 3.5',
-                       'Programming Language :: Python :: 3.6',
-                       'Programming Language :: Python :: 3.7',
+                       'Programming Language :: Python :: 3',
+                       'Programming Language :: Python :: 3 :: Only',
+                       'Programming Language :: Python :: 3.12',
+                       'Programming Language :: Python :: 3.13',
+                       'Programming Language :: Python :: 3.14',
                        # 'Development Status :: 4 - Beta',
                        'Development Status :: 5 - Production/Stable'
                        ],
@@ -75,7 +78,7 @@ def setup_package():
                   'matplotlib',
               ],
           },
-          python_requires='>=3.5',
+          python_requires='>=3.12',
           )
 
 if __name__ == '__main__':

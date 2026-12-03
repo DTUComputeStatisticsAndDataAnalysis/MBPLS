@@ -30,6 +30,22 @@ else:
 # First check the availability of test files
 assert load_data.check_test_files() == 0, "Not all required files could be obtained. Tests cannot be performed"
 
+
+def _ortho_group_rvs(dim, seed):
+    # scipy.stats.ortho_group.rvs as of SciPy 1.7, which generated the reference results.
+    # The function has been validated to reproduce the csv stored test result matching legacy data generation.
+    random_state = np.random.RandomState(seed)
+    H = np.eye(dim)
+    for n in range(dim):
+        x = random_state.normal(size=(dim - n,))
+        norm2 = np.dot(x, x)
+        x0 = x[0].item()
+        D = np.sign(x[0]) if x[0] != 0 else 1
+        x[0] += D * np.sqrt(norm2)
+        x /= np.sqrt((norm2 - x0**2 + x[0]**2) / 2.)
+        H[:, n:] = -D * (H[:, n:] - np.outer(np.dot(H[:, n:], x), x))
+    return H
+
 #%% Fit MBPLS model and assert that result matches reference result
 # SIMPLS doesn't give Multiblock results, therefore left out for A (block importance) and T (block scores)
 def test_full_svd():
@@ -39,8 +55,7 @@ def test_full_svd():
     loading2 = np.expand_dims(np.sin(np.linspace(0, 5, num_vars_x2)), 1)
     
     # Generate orthogonal Scores
-    from scipy.stats import ortho_group
-    y = ortho_group.rvs(num_samples, random_state=rand_seed)[:, :2]
+    y = _ortho_group_rvs(num_samples, rand_seed)[:, :2]
     
     # Generate data from scores and loadings
     x1 = np.dot(y[:, 0:1], loading1.T)
@@ -65,7 +80,7 @@ def test_full_svd():
         mbpls_model.fit([x1_train, x2_train], y_train)
 
         # Load reference results and assert that MBPLS performs as intended
-        if method is not 'SIMPLS':
+        if method != 'SIMPLS':
             T = np.concatenate(mbpls_model.T_, axis=1)
             T_ref = np.genfromtxt(os.path.join(test_dir, 'test_data', 'T_%s.csv' % method), delimiter=',')
             assert(np.allclose(abs(T), abs(T_ref)))
@@ -131,8 +146,7 @@ def test_sparsesvd():
     loading2 = np.expand_dims(np.sin(np.linspace(0, 5, num_vars_x2)), 1)
     
     # Generate orthogonal Scores
-    from scipy.stats import ortho_group
-    y = ortho_group.rvs(num_samples, random_state=rand_seed)[:, :2]
+    y = _ortho_group_rvs(num_samples, rand_seed)[:, :2]
     
     # Generate data from scores and loadings
     x1 = np.dot(y[:, 0:1], loading1.T)
@@ -157,7 +171,7 @@ def test_sparsesvd():
         mbpls_model.fit([x1_train, x2_train], y_train)
 
         # Load reference results and assert that MBPLS performs as intended
-        if method is not 'SIMPLS':
+        if method != 'SIMPLS':
             T = np.concatenate(mbpls_model.T_, axis=1)
             T_ref = np.genfromtxt(os.path.join(test_dir, 'test_data', 'T_%s.csv' % method), delimiter=',')
             assert(np.allclose(abs(T), abs(T_ref)))
@@ -232,8 +246,7 @@ def test_full_svd_NlargerP():
     loading2 = np.expand_dims(np.sin(np.linspace(0, 5, num_vars_x2)), 1)
     
     # Generate orthogonal Scores
-    from scipy.stats import ortho_group
-    y = ortho_group.rvs(num_samples, random_state=rand_seed)[:, :2]
+    y = _ortho_group_rvs(num_samples, rand_seed)[:, :2]
     
     # Generate data from scores and loadings
     x1 = np.dot(y[:, 0:1], loading1.T)
@@ -258,7 +271,7 @@ def test_full_svd_NlargerP():
         mbpls_model.fit([x1_train, x2_train], y_train)
 
         # Load reference results and assert that MBPLS performs as intended
-        if method is not 'SIMPLS':
+        if method != 'SIMPLS':
             T = np.concatenate(mbpls_model.T_, axis=1)
             T_ref = np.genfromtxt(os.path.join(test_dir, 'test_data', 'T_NlargerP_%s.csv' % method), delimiter=',')
             assert(np.allclose(abs(T), abs(T_ref)))
@@ -334,8 +347,7 @@ def test_sparsesvd_NlargerP():
     loading2 = np.expand_dims(np.sin(np.linspace(0, 5, num_vars_x2)), 1)
     
     # Generate orthogonal Scores
-    from scipy.stats import ortho_group
-    y = ortho_group.rvs(num_samples, random_state=rand_seed)[:, :2]
+    y = _ortho_group_rvs(num_samples, rand_seed)[:, :2]
     
     # Generate data from scores and loadings
     x1 = np.dot(y[:, 0:1], loading1.T)
@@ -360,7 +372,7 @@ def test_sparsesvd_NlargerP():
         mbpls_model.fit([x1_train, x2_train], y_train)
 
         # Load reference results and assert that MBPLS performs as intended
-        if method is not 'SIMPLS':
+        if method != 'SIMPLS':
             T = np.concatenate(mbpls_model.T_, axis=1)
             T_ref = np.genfromtxt(os.path.join(test_dir, 'test_data', 'T_NlargerP_%s.csv' % method), delimiter=',')
             assert(np.allclose(abs(T), abs(T_ref)))
@@ -446,3 +458,13 @@ def test_fit_rejects_one_sample(method, standardize, multiblock):
 
     with pytest.raises(ValueError, match='1 sample'):
         MBPLS(n_components=1, method=method, standardize=standardize).fit(x, np.array([1.0]))
+
+@pytest.mark.parametrize('x_bad', [[np.ones((5, 2))], [np.ones((5, 2)), np.ones((5, 2))]])
+def test_predict_rejects_inconsistent_blocks(x_bad):
+    from mbpls.mbpls import MBPLS
+
+    rng = np.random.RandomState(0)
+    model = MBPLS(n_components=1).fit([rng.normal(size=(5, 2)), rng.normal(size=(5, 3))], rng.normal(size=5))
+    assert model.n_features_in_ == 5
+    with pytest.raises(ValueError, match='expecting'):
+        model.predict(x_bad)
