@@ -21,7 +21,7 @@ To file a bug report, please [submit an issue](#https://github.com/DTUComputeSta
 and provide the therein requested information.
 
 In case you don't have a GitHub account, you can use [this template](https://github.com/DTUComputeStatisticsAndDataAnalysis/MBPLS/blob/master/.github/ISSUE_TEMPLATE/bug_report.md)
-and send it via e-mail to either [andba@dtu.dk](mailto:andba@dtu.dk) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
+and send it via e-mail to either [AndreasBaum111@web.de](mailto:AndreasBaum111@web.de) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
 
     
 ### Feature request
@@ -30,7 +30,7 @@ To file a feature request, please [submit an issue](#https://github.com/DTUCompu
 and provide the therein requested information.
 
 In case you don't have a GitHub account, you can use [this template](https://github.com/DTUComputeStatisticsAndDataAnalysis/MBPLS/blob/master/.github/ISSUE_TEMPLATE/feature_request.md)
-and send it via e-mail to either [andba@dtu.dk](mailto:andba@dtu.dk) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
+and send it via e-mail to either [AndreasBaum111@web.de](mailto:AndreasBaum111@web.de) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
 
 
 ## Pull request
@@ -49,13 +49,33 @@ When submitting pull requests, we encourage you to comply with these points:
 
 
     
+## Development setup
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run
+these commands from the repository root:
+
+```bash
+uv sync --python 3.12 --extra tests
+uv run --no-sync python -m pytest
+```
+
+For documentation, use `uv sync --extra docs` and
+`uv run --no-sync python -m sphinx -b html doc/source doc/build/html`.
+Use `--extra extras` to install the optional plotting dependencies.
+
+Build the source distribution and wheel with `uv build`.
+Dependencies are defined in `pyproject.toml`. Running `uv sync` generates a
+local `uv.lock`; it is not tracked, so contributors can resolve their own environments.
+CI checks uv installation, pip with minimum and latest dependencies,
+and pip installation inside conda environments on Linux, macOS and Windows.
+
 ## Support
 In case you just want to ask a question or need support for this software, you can reach out to the project team 
-via e-mail to either [andba@dtu.dk](mailto:andba@dtu.dk) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
+via e-mail to either [AndreasBaum111@web.de](mailto:AndreasBaum111@web.de) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
 
 ## Code of Conduct
 
 This project and everyone contributing to it is governed by
 [our Code of Conduct](https://github.com/DTUComputeStatisticsAndDataAnalysis/MBPLS/blob/master/.github/CODE_OF_CONDUCT.md).
 By participating, you are expected to comply with this code. Please report unacceptable behavior to the project team at
-[andba@dtu.dk](mailto:andba@dtu.dk) or [lauve@dtu.dk](mailto:lauve@dtu.dk).
+[AndreasBaum111@web.de](mailto:AndreasBaum111@web.de) or [lauve@dtu.dk](mailto:lauve@dtu.dk).

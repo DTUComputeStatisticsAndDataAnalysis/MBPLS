@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mbpls"
+dynamic = ["version"]
+description = "An implementation of the most common partial least squares algorithms as multi-block methods"
+readme = "README.rst"
+requires-python = ">=3.12"
+license = "BSD-3-Clause"
+license-files = ["LICENSE.txt"]
+authors = [
+    {name = "Andreas Baum", email = "AndreasBaum111@web.de"},
+    {name = "Laurent Vermue", email = "lauve@dtu.dk"},
+]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python",
+    "Topic :: Software Development",
+    "Topic :: Scientific/Engineering",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX",
+    "Operating System :: Unix",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Development Status :: 5 - Production/Stable",
+]
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.11.2",
+    "scikit-learn>=1.6.0",
+    "pandas>=2.1.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/DTUComputeStatisticsAndDataAnalysis/MBPLS"
+
+[project.optional-dependencies]
+tests = ["pytest"]
+docs = ["sphinx>=1.6", "sphinx_rtd_theme", "nbsphinx", "nbsphinx_link"]
+extras = ["matplotlib"]
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["mbpls*"]
+namespaces = false
+
+[tool.setuptools.dynamic]
+version = {attr = "mbpls.__version__"}
