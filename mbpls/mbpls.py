@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# Author:   Andreas Baum <andba@dtu.dk>
-#           Laurent Vermue <lauve@dtu.dk>
+# Author:   Andreas Baum <AndreasBaum111@web.de>
+#           Laurent Vermue <laurent.vermue@biolean.dk>
 #
 # License: 3-clause BSD
 

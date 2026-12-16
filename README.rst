@@ -35,16 +35,28 @@ This package can be cited using the following reference.
 
 
 
-Installation
-------------
+Usage with uv
+-------------
 
--  | Install the package for Python3 using the following command. Some
-     dependencies might require an upgrade (scikit-learn, numpy and
-     scipy).
-   | ``$ pip install mbpls``
+In your Python project, add MBPLS with
+`uv <https://docs.astral.sh/uv/getting-started/installation/>`_:
 
--  | Now you can import the MBPLS class by typing
-   | ``from mbpls.mbpls import MBPLS``
+.. code:: bash
+
+   uv add mbpls
+   from mbpls.mbpls import MBPLS
+
+
+Usage with pip
+--------------
+
+Install MBPLS in your Python environment:
+
+.. code:: bash
+
+   pip install mbpls
+   from mbpls.mbpls import MBPLS
+
 
 Quick Start
 -----------
