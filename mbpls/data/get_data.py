@@ -2,7 +2,7 @@
 #
 # -*- coding: utf-8 -*-
 #
-# Author: Laurent Vermue <lauve@dtu.dk>
+# Author: Laurent Vermue <laurent.vermue@biolean.dk>
 #
 #
 # License: 3-clause BSD

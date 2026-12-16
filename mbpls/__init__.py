@@ -12,8 +12,8 @@ The aim of the package is to provide a unified interface and easy access to thes
 #
 # -*- coding: utf-8 -*-
 #
-# author: Laurent Vermue
-# author_email: lauve@dtu.dk
+# author: Laurent Vermue, Andreas Baum
+# author_email: laurent.vermue@biolean.dk, AndreasBaum111@web.de
 #
 #
 # License: 3-clause BSD

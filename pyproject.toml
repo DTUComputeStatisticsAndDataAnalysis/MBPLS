@@ -12,7 +12,7 @@ license = "BSD-3-Clause"
 license-files = ["LICENSE.txt"]
 authors = [
     {name = "Andreas Baum", email = "AndreasBaum111@web.de"},
-    {name = "Laurent Vermue", email = "lauve@dtu.dk"},
+    {name = "Laurent Vermue", email = "laurent.vermue@biolean.dk"},
 ]
 classifiers = [
     "Intended Audience :: Science/Research",

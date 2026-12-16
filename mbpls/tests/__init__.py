@@ -9,8 +9,8 @@ source code of the implemented algorithms.
 #
 # -*- coding: utf-8 -*-
 #
-# Author: Laurent Vermue <lauve@dtu.dk>
-#
+# Authors:  Laurent Vermue <laurent.vermue@biolean.dk>
+#           Andreas Baum <AndreasBaum111@web.de>
 #
 # License: 3-clause BSD
 
