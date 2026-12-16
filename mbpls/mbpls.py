@@ -1012,7 +1012,8 @@ class MBPLS(TransformerMixin, RegressorMixin, MultiOutputMixin, BaseEstimator):
             # de Jong 1993
             S = X.T.dot(Y)
             for comp in range(self.n_components):
-                if self.full_svd:
+                # svds requires k < min(shape), so a single target needs the dense SVD
+                if self.full_svd or S.shape[1] == 1:
                     q = np.linalg.svd(S.T.dot(S), full_matrices=self.full_svd)[0][:, 0:1]
                 else:
                     q = svds(S.T.dot(S), k=1)[0]
