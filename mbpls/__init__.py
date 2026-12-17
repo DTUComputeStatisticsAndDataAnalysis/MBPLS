@@ -22,4 +22,4 @@ from . import mbpls, data
 
 __all__ = ["mbpls", "data"]
 
-__version__ = "2.0.0b1"
+__version__ = "2.0.0"
